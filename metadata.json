@@ -1,0 +1,6 @@
+{
+  "name": "AutoReveal Studio",
+  "description": "Presentaciones interactivas con efecto visual de auto en cámara lenta y gestión transparente de pruebas y licencias para aplicaciones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
