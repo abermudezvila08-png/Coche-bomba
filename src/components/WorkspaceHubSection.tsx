@@ -435,13 +435,13 @@ export const WorkspaceHubSection: React.FC<WorkspaceHubSectionProps> = ({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <p className="text-xs font-medium text-[#E5A93C] mb-2">
-            04. Google Workspace
+            04. Google Workspace · en espera de API
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Gmail, Calendario, Contactos y Drive
           </h2>
           <p className="mt-2 text-sm text-zinc-400 max-w-2xl">
-            Conecta tu cuenta de Google para enviar invitaciones desde Gmail, consultar tus contactos, agendar recordatorios de vencimiento en Calendar y respaldar tu catálogo en Drive.
+            Conecta tu cuenta de Google para enviar invitaciones desde Gmail, consultar tus contactos, agendar recordatorios de vencimiento en Calendar y respaldar tu catálogo en Drive. Los agregos están desactivados a la espera de la API; el resto de la app funciona igual.
           </p>
         </div>
 

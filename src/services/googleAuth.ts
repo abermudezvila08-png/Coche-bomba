@@ -1,12 +1,17 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import {
-  getAuth,
-  signInWithPopup,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  type User,
-} from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+// VTS · Agregos de Google en espera de API (versión Katedral) o retirados (versión personal).
+// Sin SDK de Firebase ni llamadas externas: los módulos quedan listos para reconectarse.
+import type { User } from 'firebase/auth';
+
+const MODE: 'katedral' | 'personal' =
+  typeof window !== 'undefined' &&
+  (window as unknown as { __FO_MODE__?: string }).__FO_MODE__ === 'personal'
+    ? 'personal'
+    : 'katedral';
+
+export const GOOGLE_HUB_NOTICE: string =
+  MODE === 'personal'
+    ? 'Sin agregos de Google en esta versión personal. La IA la asume Fo.'
+    : 'Los agregos de Google están en espera de API. Se reconectan cuando la API esté lista.';
 
 export const WORKSPACE_SCOPES = [
   // Gmail
@@ -69,57 +74,20 @@ export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/drive.scripts',
 ];
 
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-const provider = new GoogleAuthProvider();
-WORKSPACE_SCOPES.forEach((scope) => provider.addScope(scope));
-
-// In-memory token cache only (never stored in localStorage or sessionStorage)
-let isSigningIn = false;
-let cachedAccessToken: string | null = null;
-
 export const initAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: () => void,
-) => {
-  return onAuthStateChanged(auth, (user: User | null) => {
-    if (user) {
-      if (cachedAccessToken) {
-        onAuthSuccess?.(user, cachedAccessToken);
-      } else if (!isSigningIn) {
-        cachedAccessToken = null;
-        onAuthFailure?.();
-      }
-    } else {
-      cachedAccessToken = null;
-      onAuthFailure?.();
-    }
-  });
+): (() => void) => {
+  onAuthFailure?.();
+  return () => {};
 };
 
 export const googleSignIn = async (): Promise<{ user: User; accessToken: string }> => {
-  isSigningIn = true;
-  try {
-    const result = await signInWithPopup(auth, provider);
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    if (!credential?.accessToken) {
-      throw new Error('No se pudo obtener el token de acceso de Google.');
-    }
-    cachedAccessToken = credential.accessToken;
-    return { user: result.user, accessToken: cachedAccessToken };
-  } finally {
-    isSigningIn = false;
-  }
+  throw new Error(GOOGLE_HUB_NOTICE);
 };
 
-export const getAccessToken = (): string | null => cachedAccessToken;
+export const getAccessToken = (): string | null => null;
 
-export const clearCachedToken = () => {
-  cachedAccessToken = null;
-};
+export const clearCachedToken = (): void => {};
 
-export const logoutGoogle = async (): Promise<void> => {
-  await auth.signOut();
-  cachedAccessToken = null;
-};
+export const logoutGoogle = async (): Promise<void> => {};

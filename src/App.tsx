@@ -31,6 +31,11 @@ import {
   type AppLicenseRecord,
 } from './utils/licenseStore';
 
+const APP_MODE = (typeof window !== 'undefined'
+  ? (window as unknown as { __FO_MODE__?: 'katedral' | 'personal' }).__FO_MODE__
+  : undefined) || 'katedral';
+const SHOW_GOOGLE_HUB = APP_MODE !== 'personal';
+
 const CUSTOM_APPS_STORAGE_KEY = 'autoreveal_apps_v2';
 
 function loadSavedApps(): AppCatalogItem[] {
@@ -395,9 +400,11 @@ export default function App() {
             <a href="#catalogo" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
               Catálogo
             </a>
-            <a href="#workspace" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-              Workspace
-            </a>
+            {SHOW_GOOGLE_HUB && (
+              <a href="#workspace" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+                Workspace
+              </a>
+            )}
             <a href="#ia" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
               IA
             </a>
@@ -703,13 +710,15 @@ export default function App() {
           />
         )}
 
-        {/* Google Workspace Hub (Gmail, Calendar, Contacts, Drive) */}
-        <WorkspaceHubSection
-          apps={apps}
-          selectedApp={selectedApp}
-          selectedScene={selectedScene}
-          trialDays={trialDays}
-        />
+        {/* Google Workspace Hub (Gmail, Calendar, Contacts, Drive) · en espera de API */}
+        {SHOW_GOOGLE_HUB && (
+          <WorkspaceHubSection
+            apps={apps}
+            selectedApp={selectedApp}
+            selectedScene={selectedScene}
+            trialDays={trialDays}
+          />
+        )}
 
         {/* AI Product Design & Improvement Studio */}
         <AiDesignStudioSection

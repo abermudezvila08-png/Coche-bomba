@@ -15,6 +15,9 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#09090B" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,6 +27,29 @@
   </head>
   <body class="bg-[#09090B] text-zinc-100 antialiased selection:bg-[#E5A93C]/30 selection:text-white">
     <div id="root"></div>
+    <script>
+      (function () {
+        var MODE = 'katedral';
+        window.__FO_MODE__ = MODE;
+        var AI_WAIT = MODE === 'personal'
+          ? 'IA de Fo: pide esta pieza en el chat con Fo o por Telegram (@hey_fo_bot).'
+          : 'Módulo de IA en espera de API. Queda listo para conectarse.';
+        var originalFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          var url = '';
+          try { url = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) { url = ''; }
+          if (url.indexOf('/api/ai/') !== -1) {
+            return Promise.resolve(new Response(JSON.stringify({ error: AI_WAIT }), { status: 503, headers: { 'Content-Type': 'application/json' } }));
+          }
+          return originalFetch(input, init);
+        };
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+          });
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
